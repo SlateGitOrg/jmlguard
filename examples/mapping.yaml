@@ -1,0 +1,42 @@
+# Mapping for the demo directory. `jmlguard demo` uses the same values from jmlguard.synth.
+
+# userName derivation: a template over the HR columns, lower-cased.
+username: "{email}"
+
+# SCIM attribute <- template over the HR columns.
+attributes:
+  givenName: "{given_name}"
+  familyName: "{family_name}"
+  displayName: "{given_name} {family_name}"
+  email: "{email}"
+  title: "{title}"
+  department: "{department}"
+  location: "{location}"
+
+# Group rules. Only groups these rules can produce are ever added to or removed from.
+groups:
+  - kind: department
+    name: "dept-{value}"
+  - kind: location
+    name: "loc-{value}"
+  - kind: title_contains
+    text: "Manager"
+    name: "managers"
+
+# Accounts jmlguard never touches: no update, no group change, no deactivation, no orphan report.
+protected:
+  external_ids: [bg-admin-1, bg-admin-2]
+  external_id_prefixes: ["svc-"]
+  user_name_prefixes: []
+
+# Circuit breaker thresholds.
+guards:
+  mass_deactivation_min: 5
+  mass_deactivation_pct: 3
+  row_drop_pct: 10
+  attribute_change_pct: 20
+
+# Leaver SLA: business days from the termination date to deactivation.
+sla:
+  max_business_days: 1
+  holidays: ["2026-11-26", "2026-12-25"]
